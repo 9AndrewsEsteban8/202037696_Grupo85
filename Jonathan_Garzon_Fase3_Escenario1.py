@@ -46,4 +46,7 @@ while intentos < max_intentos and not encontrado:
         print(f"Error: La direccion '{direccion}' no se encuentra registrada.")
 
 if not encontrado:
-    print("\nHa superado el limite de intentos permitidos. Proceso finalizado.")
+    print(
+        "\nHa superado el limite de intentos permitidos. "
+        "Proceso finalizado."
+    )
