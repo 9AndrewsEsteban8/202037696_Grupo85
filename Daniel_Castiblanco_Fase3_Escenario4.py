@@ -1,33 +1,28 @@
+"""Analizador de Redes Eléctricas Trifásicas SDM630.
 
-# Analizador de Redes Eléctricas Trifásicas
-# Daniel Castiblanco
+Autor: Daniel Castiblanco
+"""
 
 import unicodedata
 
-
-# 1. Diccionario anidado
-power_sdm = {
+POWER_SDM = {
     "0x00": {
         "phase": "L1",
         "data_format": "Float32",
-        "alarm_threshold": 250
+        "alarm_threshold": 250,
     },
     "0x06": {
         "phase": "L1",
         "data_format": "Float32",
-        "alarm_threshold": 100
+        "alarm_threshold": 100,
     },
     "0x46": {
         "phase": "System",
         "data_format": "Float32",
-        "alarm_threshold": 52
-    }
+        "alarm_threshold": 52,
+    },
 }
 
-
-# 2. Datos auxiliares
-
-# Nombres de registro -> dirección en power_sdm
 NOMBRES_REGISTROS = {
     "voltaje l1": "0x00",
     "voltage l1": "0x00",
@@ -36,21 +31,18 @@ NOMBRES_REGISTROS = {
     "frecuencia de red": "0x46",
 }
 
-# Unidad física de cada registro
 UNIDADES = {
     "0x00": "V",
     "0x06": "A",
-    "0x46": "Hz"
+    "0x46": "Hz",
 }
 
-# Orden de impresión de los parámetros
 CAMPOS = (
     ("phase", "Fase"),
     ("data_format", "Formato de datos"),
     ("alarm_threshold", "Umbral de alarma"),
 )
 
-# 3. Controles numéricos
 MAX_CONSULTAS = 5
 MAX_LONGITUD_ENTRADA = 30
 
@@ -59,18 +51,14 @@ def normalizar_texto(texto):
     """Pasa a minúsculas, quita tildes y espacios repetidos."""
     texto = unicodedata.normalize("NFD", texto.strip().lower())
     texto = "".join(
-        c for c in texto
-        if unicodedata.category(c) != "Mn"
+        caracter for caracter in texto
+        if unicodedata.category(caracter) != "Mn"
     )
     return " ".join(texto.split())
 
 
 def resolver_clave(entrada):
-    """
-    Convierte lo que escribe el usuario en una clave de power_sdm.
-    Acepta nombres ('frecuencia') o hexadecimal ('0x46', '0x0046', '46').
-    Devuelve None si no se puede interpretar.
-    """
+    """Convierte la entrada del usuario en una clave válida de POWER_SDM."""
     texto = normalizar_texto(entrada)
 
     clave = NOMBRES_REGISTROS.get(texto)
@@ -112,12 +100,13 @@ def mostrar_registro(clave, especificaciones):
 
 
 def mostrar_menu():
+    """Muestra el encabezado y los registros disponibles en el menú."""
     print("=" * 50)
     print(" CONSULTA DE REGISTROS - ANALIZADOR SDM630")
     print("=" * 50)
     print(" Registros disponibles:")
 
-    for direccion in power_sdm:
+    for direccion in POWER_SDM:
         nombres = [
             nombre
             for nombre, registro in NOMBRES_REGISTROS.items()
@@ -127,19 +116,19 @@ def mostrar_menu():
 
     print(
         f" Escribe 'salir' para terminar "
-        f"(maximo {MAX_CONSULTAS} consultas)."
+        f"(máximo {MAX_CONSULTAS} consultas)."
     )
     print("=" * 50)
 
 
 def main():
+    """Ejecuta el ciclo principal de consulta interactiva."""
     mostrar_menu()
 
-    # Ciclo acotado: nunca excede MAX_CONSULTAS iteraciones
     for numero in range(1, MAX_CONSULTAS + 1):
         try:
             entrada = input(
-                f"\n[{numero}/{MAX_CONSULTAS}] Direccion o nombre: "
+                f"\n[{numero}/{MAX_CONSULTAS}] Dirección o nombre: "
             )
         except (EOFError, KeyboardInterrupt):
             print("\nEntrada interrumpida. Programa finalizado.")
@@ -148,7 +137,7 @@ def main():
         if len(entrada) > MAX_LONGITUD_ENTRADA:
             print(
                 f"  Entrada demasiado larga "
-                f"(maximo {MAX_LONGITUD_ENTRADA} caracteres)."
+                f"(máximo {MAX_LONGITUD_ENTRADA} caracteres)."
             )
             continue
 
@@ -157,7 +146,7 @@ def main():
             return
 
         clave = resolver_clave(entrada)
-        especificaciones = power_sdm.get(clave) if clave else None
+        especificaciones = POWER_SDM.get(clave) if clave else None
 
         if especificaciones is None:
             print(
@@ -168,7 +157,7 @@ def main():
             mostrar_registro(clave, especificaciones)
 
     print(
-        f"\nSe alcanzo el limite de {MAX_CONSULTAS} consultas. "
+        f"\nSe alcanzó el límite de {MAX_CONSULTAS} consultas. "
         "Programa finalizado."
     )
 
